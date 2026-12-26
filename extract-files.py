@@ -28,12 +28,13 @@ def lib_fixup_vendor_suffix(lib: str, partition: str, *args, **kwargs):
     return f'{lib}-{partition}' if partition == 'vendor' else None
 
 blob_fixups: blob_fixups_user_type = {
-    'system_ext/lib64/libcamera_algoup_jni.xiaomi.so': blob_fixup()
-            .add_needed('libgui_shim_miuicamera.so')
-	    .sig_replace('08 AD 40 F9', '08 A9 40 F9'),
-    ('system_ext/lib64/libcamera_mianode_jni.xiaomi.so',
-     'system_ext/lib64/libcamera_ispinterface_jni.xiaomi.so'): blob_fixup()
-            .add_needed('libgui_shim_miuicamera.so'),
+    ('system_ext/lib64/libcamera_algoup_jni.xiaomi.so',
+     'system_ext/lib64/libcamera_mianode_jni.xiaomi.so'): blob_fixup()
+        .add_needed('libgui_shim_miuicamera.so'),
+    # Surface::connect(api, listener, ...) is at vtable offset 0x158 in android-17.0.0_r2
+    'system_ext/lib64/libcamera_ispinterface_jni.xiaomi.so': blob_fixup()
+        .add_needed('libgui_shim_miuicamera.so')
+        .sig_replace('08 A9 40 F9', '08 AD 40 F9'),
             
     'system_ext/lib64/vendor.mediatek.hardware.camera.isphal-V1-ndk.so': blob_fixup()
         .replace_needed('android.hardware.graphics.common-V5-ndk.so','android.hardware.graphics.common-V6-ndk.so'),
